@@ -1,0 +1,10 @@
+{
+  "name": "CALISTHENICS",
+  "short_name": "CALISTHENICS",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0e12",
+  "theme_color": "#0f1115",
+  "description": "Twój tracker treningów kalistenicznych."
+}

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1115" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CALISTHENICS" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>CALISTHENICS</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg:#0b0e12; --card:#151a22; --card2:#1b222c; --txt:#f2f5f8;
+      --muted:#929eac; --acc:#4ade80; --line:#28313d; --danger:#fb7185;
+    }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    body {
+      margin:0; min-height:100vh; font-family:ui-sans-serif,system-ui,-apple-system,sans-serif;
+      background:radial-gradient(ellipse at top, #17231d 0%, var(--bg) 42%);
+      color:var(--txt); padding:calc(18px + env(safe-area-inset-top)) 16px calc(112px + env(safe-area-inset-bottom));
+    }
+    .app { max-width:620px; margin:0 auto; }
+    header { display:flex; justify-content:space-between; align-items:center; margin:8px 2px 22px; }
+    .brand { display:flex; align-items:center; gap:11px; }
+    .logo { width:42px;height:42px;border-radius:14px;background:var(--acc);color:#07130b;display:grid;place-items:center;font-size:23px;font-weight:950; }
+    h1 { font-size:18px; letter-spacing:1.6px; margin:0; font-weight:850; }
+    .eyebrow { color:var(--muted);font-size:11px;letter-spacing:1.8px;margin-top:3px; }
+    .today { color:var(--muted);font-size:11px;text-align:right; }
+    .hero { background:linear-gradient(135deg,#1d2b24,#151a22 72%); border:1px solid #2a3b30;border-radius:22px;padding:19px;margin-bottom:18px; }
+    .hero-top { display:flex;justify-content:space-between;align-items:flex-start;gap:12px; }
+    .hero h2 { font-size:21px;margin:0 0 5px; }
+    .hero p { color:var(--muted);font-size:13px;margin:0; }
+    .pill { border:1px solid #42634b;color:var(--acc);border-radius:99px;padding:6px 10px;font-size:11px;font-weight:750;white-space:nowrap; }
+    .progress-head { display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin:19px 0 8px; }
+    .progress { height:7px;background:#303a35;border-radius:99px;overflow:hidden; }
+    .progress > div { height:100%;width:0;background:var(--acc);border-radius:99px;transition:width .2s; }
+    .tabs { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 18px; }
+    .tab { min-width:0;border:1px solid var(--line);background:var(--card);color:var(--muted);padding:11px 4px;border-radius:13px;font-size:12px;font-weight:750; }
+    .tab.active { background:var(--acc);color:#07130b;border-color:var(--acc); }
+    .section-head { display:flex;justify-content:space-between;align-items:center;margin:0 2px 11px; }
+    .section-head h3 { margin:0;font-size:15px; }
+    .section-head span { color:var(--muted);font-size:11px; }
+    .item { display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:9px;transition:border-color .15s,background .15s; }
+    .item.done { background:#111c17;border-color:#31513b; }
+    .item input { appearance:none;flex:0 0 22px;width:22px;height:22px;border:1.5px solid #566273;border-radius:7px;margin:1px 0 0;display:grid;place-items:center; }
+    .item input:checked { background:var(--acc);border-color:var(--acc); }
+    .item input:checked::after { content:"✓";font-size:15px;font-weight:900;color:#07130b; }
+    .copy { flex:1;min-width:0; }
+    .title { font-weight:700;font-size:14px;line-height:1.35; }
+    .sub { color:var(--muted);font-size:12px;line-height:1.4;margin-top:5px; }
+    .done .title { color:#8d9a91;text-decoration:line-through; }
+    .reset { border:0;background:transparent;color:var(--muted);font-size:12px;padding:8px 0; }
+    .timer { position:fixed;z-index:5;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(15,19,25,.94);backdrop-filter:blur(18px);border-top:1px solid var(--line); }
+    .timer-inner { max-width:620px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px; }
+    .timer-label { color:var(--muted);font-size:11px;letter-spacing:1px; }
+    .mono { font-variant-numeric:tabular-nums;font-size:25px;font-weight:850;letter-spacing:1px; }
+    .timer-controls { display:flex;gap:6px;align-items:center; }
+    button { font:inherit;cursor:pointer; }
+    .timer button { background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:12px;font-weight:700; }
+    .timer .go { background:var(--acc);color:#07130b;border-color:var(--acc);min-width:65px;font-weight:850; }
+    .timer button:active,.tab:active { transform:scale(.97); }
+    @media (max-width:380px) { .timer-inner{align-items:flex-start;flex-direction:column;gap:7px}.timer-controls{width:100%}.timer-controls button{flex:1}.mono{font-size:22px} }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="brand">
+        <div class="logo">C</div>
+        <div><h1>CALISTHENICS</h1><div class="eyebrow">TRAINING TRACKER</div></div>
+      </div>
+      <div class="today">YOUR<br>WORKOUT</div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-top">
+        <div><h2 id="heroTitle">Dzień 1: Push</h2><p id="heroSubtitle">Siła zaczyna się od konsekwencji.</p></div>
+        <div class="pill">4-DAY SPLIT</div>
+      </div>
+      <div class="progress-head"><span>POSTĘP TRENINGU</span><strong id="progressText">0 / 5</strong></div>
+      <div class="progress"><div id="progressBar"></div></div>
+    </section>
+
+    <nav class="tabs" id="tabs" aria-label="Dni treningowe"></nav>
+    <div class="section-head"><h3>Ćwiczenia</h3><button class="reset" id="resetDay">Resetuj dzień ↺</button></div>
+    <section id="list"></section>
+  </main>
+
+  <footer class="timer">
+    <div class="timer-inner">
+      <div><div class="timer-label">PRZERWA MIĘDZY SERIAMI</div><div class="mono" id="clock">01:30</div></div>
+      <div class="timer-controls">
+        <button data-seconds="60">60s</button>
+        <button data-seconds="90">90s</button>
+        <button data-seconds="150">150s</button>
+        <button class="go" id="goBtn">Start</button>
+      </div>
+    </div>
+  </footer>
+
+<script>
+const PLAN = {
+  "Dzień 1: Push": [
+    ["Głębokie pompki na paraletkach", "4 × 8–15 • klatka głęboko, 1 s pauzy"],
+    ["Pike push-ups na paraletkach", "4 × 6–12 • biodra wysoko, trudniej: stopy na kanapie"],
+    ["Pompki wąskie / diamentowe", "3 × 8–15 • paraletki blisko i równolegle"],
+    ["Dipy o kanapę / krzesło", "3 × 10–15 • nogi wyprostowane = trudniej"],
+    ["L-sit / tucked L-sit", "3–4 × max s • odpychaj się barkami"]
+  ],
+  "Dzień 2: Pull": [
+    ["Podciąganie (nachwyt / neutral)", "4 × 3–4 czyste + 1–2 neg. • zejście 4–5 s"],
+    ["Podciąganie podchwytem", "3 × 3–6 czystych • bez szarpania i bujania"],
+    ["Izometria w górze + negatyw", "3 × (10–15 s + 5 s) • na wysokim drążku"],
+    ["Zwis łopatkowy (scapular pulls)", "3 × 8–12 • praca łopatek bez uginania łokci"],
+    ["Unoszenie nóg / kolana w zwisie", "3 × 8–15 • bez bujania biodrami"]
+  ],
+  "Dzień 3: Nogi": [
+    ["Przysiady bułgarskie", "4 × 8–12 / noga • 1–2 s pauzy na dole"],
+    ["Pistol / shrimp squat do krzesła", "3 × 5–10 / noga • kontrolowane zejście"],
+    ["Zakroki w miejscu", "3 × 10–14 / noga • lekkie pochylenie tułowia"],
+    ["Wspięcia na palce jednonóż", "3–4 × 12–20 / noga • pauza na górze"],
+    ["Obwód końcowy (40 s / 20 s)", "3 rundy • pompki → przysiady → hollow body"]
+  ],
+  "Dzień 4: Klatka+Plecy": [
+    ["Pompki z pauzą na dole (paraletki)", "3–4 × 8–12 • rozciągnięcie klatki"],
+    ["Pompki z szerokim rozstawem", "3 × 10–15 • łokcie ok. 45°"],
+    ["Podciąganie neutralne / negatywy", "3 × 3–4 czyste (lub 5 s dół)"],
+    ["Martwy / aktywny zwis z pauzą", "3 × 20–30 s • chwyt i najszerszy"],
+    ["Superman / reverse snow angels", "3 × 12–15 • tył barków i prostowniki"]
+  ]
+};
+
+const KEY = "calisthenics_v1";
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { state = {}; }
+let currentDay = Object.keys(PLAN)[0];
+const tabs = document.getElementById("tabs");
+const list = document.getElementById("list");
+const progressText = document.getElementById("progressText");
+const progressBar = document.getElementById("progressBar");
+const heroTitle = document.getElementById("heroTitle");
+
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} }
+function renderTabs() {
+  tabs.innerHTML = "";
+  Object.keys(PLAN).forEach(day => {
+    const b = document.createElement("button");
+    b.className = "tab" + (day === currentDay ? " active" : "");
+    b.textContent = day.replace("Dzień ", "").replace(": ", " · ");
+    b.setAttribute("aria-pressed", day === currentDay ? "true" : "false");
+    b.onclick = () => { currentDay = day; renderTabs(); renderList(); };
+    tabs.appendChild(b);
+  });
+}
+function renderList() {
+  list.innerHTML = "";
+  const exercises = PLAN[currentDay];
+  let completed = 0;
+  exercises.forEach(([title, sub], idx) => {
+    const id = `${currentDay}__${idx}`;
+    const checked = !!state[id];
+    if (checked) completed++;
+    const row = document.createElement("label");
+    row.className = "item" + (checked ? " done" : "");
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = checked;
+    checkbox.setAttribute("aria-label", "Oznacz jako wykonane: " + title);
+    const copy = document.createElement("div");
+    copy.className = "copy";
+    const titleEl = document.createElement("div");
+    titleEl.className = "title";
+    titleEl.textContent = title;
+    const subEl = document.createElement("div");
+    subEl.className = "sub";
+    subEl.textContent = sub;
+    copy.append(titleEl, subEl);
+    row.append(checkbox, copy);
+    checkbox.onchange = () => { state[id] = checkbox.checked; save(); renderList(); };
+    list.appendChild(row);
+  });
+  progressText.textContent = `${completed} / ${exercises.length}`;
+  progressBar.style.width = `${completed / exercises.length * 100}%`;
+  heroTitle.textContent = currentDay;
+}
+document.getElementById("resetDay").onclick = () => {
+  PLAN[currentDay].forEach((_, idx) => delete state[`${currentDay}__${idx}`]);
+  save(); renderList();
+};
+
+let left = 90, iv = null;
+const clock = document.getElementById("clock");
+const goBtn = document.getElementById("goBtn");
+function fmt(s) { return String(Math.floor(s/60)).padStart(2,"0") + ":" + String(s%60).padStart(2,"0"); }
+function paintTimer() { clock.textContent = fmt(left); }
+function stopTimer() { clearInterval(iv); iv = null; goBtn.textContent = "Start"; }
+function setSec(s) { stopTimer(); left = s; paintTimer(); }
+document.querySelectorAll("[data-seconds]").forEach(b => b.onclick = () => setSec(Number(b.dataset.seconds)));
+goBtn.onclick = () => {
+  if (iv) { stopTimer(); return; }
+  if (left <= 0) left = 90;
+  goBtn.textContent = "Stop";
+  iv = setInterval(() => {
+    left = Math.max(0, left - 1);
+    paintTimer();
+    if (left === 0) {
+      stopTimer();
+      if ("vibrate" in navigator) navigator.vibrate([180, 90, 180]);
+    }
+  }, 1000);
+};
+renderTabs();
+renderList();
+paintTimer();
+
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+}
+</script>
+</body>
+</html>
